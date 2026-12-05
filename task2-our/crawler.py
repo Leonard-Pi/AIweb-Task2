@@ -57,6 +57,7 @@ while agenda and pages_crawled < max_pages:
     if r.status_code != 200 or "text/html" not in r.headers.get("Content-Type", "").lower():
         continue
 
+
     pages_crawled += 1   # 
 
     # parse the page and find all links
