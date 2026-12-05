@@ -4,6 +4,7 @@ import shutil
 import requests
 from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
+from whoosh.analysis import StemmingAnalyzer
 from whoosh.index import create_in
 from whoosh.fields import *
 from whoosh.qparser import MultifieldParser, AndGroup, QueryParser
@@ -19,12 +20,12 @@ visited = set()   # does not crawl what already was crawled
 
 # unique -> no urls multiple times; stored -> readable, ID -> identificator
 schema = Schema(
-    title=TEXT(stored=True), 
-    content=TEXT #(stored=True), 
+    title=TEXT(stored=True, analyzer=StemmingAnalyzer()), 
+    content=TEXT(stored=True, analyzer=StemmingAnalyzer()), 
     url= ID(stored=True, unique=True),
 )
 
-# create an index in the directory indexdr (the directory must already exist!)
+# create an index in the directory indexdir (the directory must already exist!)
 if os.path.exists("indexdir"):
     shutil.rmtree("indexdir", ignore_errors=True)
 if not os.path.exists("indexdir"):
@@ -56,6 +57,7 @@ while agenda and pages_crawled < max_pages:
     if r.status_code != 200 or "text/html" not in r.headers.get("Content-Type", "").lower():
         continue
 
+
     pages_crawled += 1   # 
 
     # parse the page and find all links
@@ -64,13 +66,12 @@ while agenda and pages_crawled < max_pages:
     # get title and text and teaser
     title = soup.title.get_text() if soup.title else ""#
     
-    '''
     teaser = soup.find_all("p")
     text_list = []
     for p in teaser:
         text_list.append(p.get_text())
-    '''
-    content = soup.get_text()
+
+    content = " ".join(text_list)
 
     writer.add_document(
         title=title,
