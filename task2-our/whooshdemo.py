@@ -1,7 +1,7 @@
 from whoosh.index import create_in
 from whoosh.fields import *
 
-# Here, the structure of index entires is defined. You can add more fields with metadata, computed values etc.,
+# Here, the structure of index entries is defined. You can add more fields with metadata, computed values etc.,
 # and use them for searching and ranking. 
 # We only use a title and a text.
 #
