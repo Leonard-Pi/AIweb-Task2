@@ -6,9 +6,7 @@ from bs4 import BeautifulSoup
 from urllib.parse import urldefrag, urljoin
 from whoosh.analysis import StemmingAnalyzer
 from whoosh.index import create_in
-from whoosh.fields import *
-from whoosh.qparser import MultifieldParser, AndGroup, QueryParser
-
+from whoosh.fields import ID, Schema, TEXT
 
 
 # where to start crawling
@@ -22,20 +20,20 @@ visited = set()   # does not crawl what already was crawled
 schema = Schema(
     title=TEXT(stored=True, analyzer=StemmingAnalyzer()), 
     content=TEXT(stored=True, analyzer=StemmingAnalyzer()), 
-    url= ID(stored=True, unique=True),
+    url=ID(stored=True, unique=True),
 )
 
-# create an index in the directory indexdir (the directory must already exist!)
+# recreate a clean index directory
 if os.path.exists("indexdir"):
     shutil.rmtree("indexdir", ignore_errors=True)
 if not os.path.exists("indexdir"):
     os.makedirs("indexdir")
+
 ix = create_in("indexdir", schema)
 writer = ix.writer()
 
 max_pages = 50
 pages_crawled = 0
-in_memory_index = {}
 
 while agenda and pages_crawled < max_pages:
     url = agenda.pop(0)   # bfs instead of dfs
@@ -57,8 +55,7 @@ while agenda and pages_crawled < max_pages:
     if r.status_code != 200 or "text/html" not in r.headers.get("Content-Type", "").lower():
         continue
 
-
-    pages_crawled += 1   # 
+    pages_crawled += 1
 
     # parse the page and find all links
     soup = BeautifulSoup(r.content, "html.parser")
@@ -85,7 +82,6 @@ while agenda and pages_crawled < max_pages:
         if target.startswith(allowed_prefix):
             article_name = target[len(allowed_prefix):]
             if ":" not in article_name and target not in visited:
-                #print("Found ", target)
                 agenda.append(target)
 
 try:

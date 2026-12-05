@@ -7,9 +7,6 @@ from whoosh.qparser import MultifieldParser, AndGroup
 app = Flask(__name__)  # initialize app
 INDEX = "indexdir"  # directory where the Whoosh index is stored
 
-lastrev = "none" 
-
-
 
 def search_whoosh(query):
     if not query or not os.path.exists(INDEX):  # no query or index directory does not exist -> no result possible
@@ -22,8 +19,7 @@ def search_whoosh(query):
         parser = MultifieldParser(["title", "content"], schema=ix.schema, termclass=FuzzyTerm, group=AndGroup)
         parsed = parser.parse(query)   # clean user input query
         hits = searcher.search(parsed, limit=20)   # search the index with the parsed query, limit to 20 results
-        # append all results in results list
-        print (parsed)  
+        # append all results in results list  
         for hit in hits:
 
             teaser = hit.highlights("content")
@@ -39,9 +35,11 @@ def search_whoosh(query):
             })
     return results
 
+
 @app.route("/")
 def start():
     return render_template('start.html')
+
 
 @app.route("/search")
 def search():
@@ -49,6 +47,7 @@ def search():
     url_list = search_whoosh(query)
     # pass the query and url_list to the template
     return render_template('search.html', query=query, url_list=url_list) 
+
 
 if __name__ == "__main__":
     app.run(debug=True)
