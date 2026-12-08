@@ -17,13 +17,14 @@ def search_whoosh(query):
     results = []  # initialize an empty list to store search results
     with ix.searcher() as searcher:
         parser = MultifieldParser(["title", "content"], schema=ix.schema, termclass=FuzzyTerm, group=AndGroup)
-        parsed = parser.parse(query)   # clean user input query
+        parsed = parser.parse(query)   # parsing user input query
         hits = searcher.search(parsed, limit=20)   # search the index with the parsed query, limit to 20 results
         # append all results in results list  
         for hit in hits:
 
             teaser = hit.highlights("content")
-            
+
+            # cleaning and limiting teaser if no highlight is returned
             if not teaser:
                 clean_text = " ".join(hit.fields().get("content", "").split())
                 teaser = clean_text[:200] + "..." if len(clean_text) > 200 else clean_text
@@ -35,19 +36,19 @@ def search_whoosh(query):
             })
     return results
 
-
+# rendering home page
 @app.route("/")
 def start():
     return render_template('start.html')
 
-
+# redering search result page
 @app.route("/search")
 def search():
     query = request.args.get('q', '')
     url_list = search_whoosh(query)
-    # pass the query and url_list to the template
+    # passing the query and url_list to the template
     return render_template('search.html', query=query, url_list=url_list) 
 
 
-if __name__ == "__main__":
+if __name__ == "__main__": # starting Flask server if this script is run directly
     app.run(debug=True)
